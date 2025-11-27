@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Todo List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Orbitron', monospace;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: #00ff41;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(0, 255, 65, 0.03) 0px,
+                rgba(0, 255, 65, 0.03) 1px,
+                transparent 1px,
+                transparent 50px
+            );
+            pointer-events: none;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff41;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3), inset 0 0 20px rgba(0, 255, 65, 0.1);
+            padding: 40px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff41, #ff0080, #00bfff, #00ff41);
+            border-radius: 15px;
+            z-index: -1;
+            animation: borderGlow 3s linear infinite;
+        }
+        h1 {
+            text-align: center;
+            color: #00ff41;
+            margin-bottom: 30px;
+            font-weight: 700;
+            text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+            animation: textGlow 2s ease-in-out infinite alternate;
+        }
+        .input-group {
+            display: flex;
+            margin-bottom: 30px;
+        }
+        #taskInput {
+            flex-grow: 1;
+            padding: 15px 20px;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00bfff;
+            border-radius: 10px 0 0 10px;
+            color: #00ff41;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Orbitron', monospace;
+        }
+        #taskInput:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+        }
+        #addTaskBtn {
+            padding: 15px 30px;
+            font-size: 16px;
+            background: linear-gradient(45deg, #ff0080, #00bfff);
+            color: #000;
+            border: none;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        #addTaskBtn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        #addTaskBtn:hover::before {
+            left: 100%;
+        }
+        #addTaskBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 0, 128, 0.4);
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            background: rgba(0, 0, 0, 0.6);
+            margin: 10px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #00bfff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 191, 255, 0.2);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        li:hover::before {
+            left: 100%;
+        }
+        li:hover {
+            border-color: #00ff41;
+            box-shadow: 0 4px 20px rgba(0, 255, 65, 0.4);
+            transform: translateY(-2px);
+        }
+        li.completed {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: #ff0080;
+            opacity: 0.8;
+        }
+        li.completed .task-text {
+            text-decoration: line-through;
+            color: #ff0080;
+            text-shadow: 0 0 5px #ff0080;
+        }
+        .task-text {
+            flex-grow: 1;
+            margin-left: 15px;
+            font-size: 16px;
+            color: #00ff41;
+            text-shadow: 0 0 5px #00ff41;
+        }
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-btn, .delete-btn {
+            padding: 8px 15px;
+            border: 1px solid #00bfff;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Orbitron', monospace;
+            transition: all 0.3s;
+            background: rgba(0, 0, 0, 0.8);
+            color: #00bfff;
+            text-shadow: 0 0 5px #00bfff;
+        }
+        .edit-btn:hover {
+            background: #00bfff;
+            color: #000;
+            box-shadow: 0 0 10px rgba(0, 191, 255, 0.5);
+        }
+        .delete-btn:hover {
+            background: #ff0080;
+            color: #000;
+            border-color: #ff0080;
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+        }
+        .stats {
+            margin-top: 30px;
+            text-align: center;
+            color: #00bfff;
+            font-size: 16px;
+            text-shadow: 0 0 5px #00bfff;
+        }
+
+        /* Enhanced Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%) scale(0.8);
+            }
+        }
+
+        @keyframes borderGlow {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes textGlow {
+            from { text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41; }
+            to { text-shadow: 0 0 15px #00ff41, 0 0 30px #00ff41, 0 0 40px #00ff41; }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        li {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        li.slide-out {
+            animation: slideOut 0.4s ease-in forwards;
+        }
+
+        .task-text.completed {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        .edit-btn, .delete-btn {
+            transition: all 0.3s ease;
+        }
+
+        .edit-btn:active, .delete-btn:active {
+            transform: scale(0.9);
+            animation: pulse 0.2s;
+        }
+
+        #addTaskBtn:active {
+            transform: translateY(0) scale(0.95);
+            animation: pulse 0.2s;
+        }
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Todo List</h1>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            <button id="addTaskBtn">Add Task</button>
+        </div>
+        <ul id="taskList"></ul>
+        <div class="stats">
+            <span id="totalTasks">0</span> tasks total, <span id="completedTasks">0</span> completed
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskList = document.getElementById('taskList');
+        const totalTasksSpan = document.getElementById('totalTasks');
+        const completedTasksSpan = document.getElementById('completedTasks');
+
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+        addTaskBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            if (taskText === '') return;
+
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false
+            };
+
+            tasks.push(task);
+            saveTasks();
+            renderTasks();
+            taskInput.value = '';
+        }
+
+        function toggleTask(id) {
+            tasks = tasks.map(task =>
+                task.id === id ? { ...task, completed: !task.completed } : task
+            );
+            saveTasks();
+            renderTasks();
+        }
+
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            const newText = prompt('Edit task:', task.text);
+            if (newText !== null && newText.trim() !== '') {
+                tasks = tasks.map(t =>
+                    t.id === id ? { ...t, text: newText.trim() } : t
+                );
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(task => task.id !== id);
+            saveTasks();
+            renderTasks();
+        }
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.setAttribute('data-id', task.id);
+                if (task.completed) li.classList.add('completed');
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                const span = document.createElement('span');
+                span.className = 'task-text';
+                span.textContent = task.text;
+
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = 'task-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'edit-btn';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', () => editTask(task.id));
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                actionsDiv.appendChild(editBtn);
+                actionsDiv.appendChild(deleteBtn);
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                li.appendChild(actionsDiv);
+                taskList.appendChild(li);
+            });
+
+            updateStats();
+        }
+
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            totalTasksSpan.textContent = total;
+            completedTasksSpan.textContent = completed;
+        }
+
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        renderTasks();
+    </script>
+</body>
+</html>
